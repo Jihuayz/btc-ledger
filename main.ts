@@ -147,6 +147,11 @@ function decide(line: string): string {
   const k = BigInt(close);
   const price = Number(k) / 1e12; // BTC per unit, for EMA ratios only
 
+  // A zero open or close is not a market price — it is a hole in the recording.
+  // Answering hold keeps the lockstep, and it keeps a zero open out of the fill
+  // maths below, where it would divide by zero and kill the run.
+  if (o === 0n || k === 0n) return HOLD;
+
   // The order decided on this asset's previous line: it filled at this candle's
   // open when this is the very next step; otherwise it was rejected (no candle).
   if (v.pending !== null) {
